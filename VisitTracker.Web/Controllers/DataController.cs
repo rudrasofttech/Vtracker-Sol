@@ -20,16 +20,16 @@ namespace VisitTracker.Web.Controllers
         private readonly ILogger<DataController> logger = _logger;
 
         [HttpGet]
-        public ActionResult ViewCount([FromQuery]int websiteId, [FromQuery] string path)
+        public ActionResult ViewCount([FromQuery] int websiteId, [FromQuery] string path, [FromQuery] bool excludeBots = false)
         {
             try
             {
-                return Ok(webpageRepository.GetVisitCount(websiteId, path));
+                return Ok(webpageRepository.GetVisitCount(websiteId, path, excludeBots));
             }
-            catch (Exception ex) {
-
+            catch (Exception ex)
+            {
                 logger.LogError(ex, "DataController > ViewCount");
-                return StatusCode(500, new { error = "Unable to process request", exception = ex.Message });
+                return StatusCode(500, new { error = "Unable to process request" });
             }
         }
 

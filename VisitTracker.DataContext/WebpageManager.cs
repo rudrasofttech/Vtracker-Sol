@@ -74,14 +74,26 @@ namespace VisitTracker.DataContext
             return page;
         }
 
-        public int GetVisitCount(int websiteId, string path)
+        /// <summary>
+        /// Number of page views of <paramref name="path"/> on a website.
+        /// With <paramref name="excludeBots"/> true, views from visits flagged as bots are left out.
+        /// </summary>
+        public int GetVisitCount(int websiteId, string path, bool excludeBots = false)
         {
-            if (context.VisitCounts.Any(t => t.WebsiteId == websiteId && t.Path == path))
+            if (!excludeBots)
             {
-                return context.VisitCounts.First(t => t.WebsiteId == websiteId && t.Path == path).VisitCount;
+                // Pre-computed totals from VisitCountView (bots included).
+                return context.VisitCounts
+                    .Where(t => t.WebsiteId == websiteId && t.Path == path)
+                    .Select(t => t.VisitCount)
+                    .FirstOrDefault();
             }
 
-            return 0;
+            // Page views of this path (all query-string variants) from human visits only.
+            return context.VisitPages.AsNoTracking()
+                .Count(vp => vp.webpage.Website.ID == websiteId
+                    && vp.webpage.Path == path
+                    && !vp.visit.IsBot);
         }
     }
 }
